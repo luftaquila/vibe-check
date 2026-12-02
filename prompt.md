@@ -1,7 +1,7 @@
 Generate my coding agent year-in-review receipt.
 
 - Check which tools have a history file, session files, or an app database on this computer (see Input). Do not read the files yet.
-- Ask me four things, and do not continue until I answer: a nickname (20 characters max, English or Korean), the year (default: this year), the languages I write prompts in, and which of the tools you found to include (default: all of them).
+- Ask me three things, and do not continue until I answer: a nickname (20 characters max, English or Korean), the year (default: this year), and which of the tools you found to include (default: all of them).
 - Aggregate on this computer by the rules below. The result is one JSON object.
 - Open the receipt page as described under Delivery.
 - Report in one line: the receipt is open, or where to find the URL (see Delivery). No interpretation, praise, or summary.
@@ -93,7 +93,8 @@ Only when Claude Code is chosen (leave these out otherwise):
 - Apart from these 5, put no prompt text anywhere
 
 ### Corrections and swearing
-- Write the patterns yourself, for the languages I named. There is no fixed list
+- Find the languages I write prompts in with a script that prints only counts, never text: plain prompts with letters of each Unicode script (Hangul, Kana, Han, Cyrillic, Latin, ...), and plain prompts with common short words of each Latin-script language you check (such as `the`, `und`, `que`). Judge the languages from these counts. Take every language in at least 5% of plain prompts, and English always
+- Write the patterns yourself, for those languages. There is no fixed list
 - Swearing: up to 20 regex alternatives per language, covering common swear words and their usual abbreviations or censored spellings
 - Correction: up to 5 regex alternatives per language for words that open a prompt to reject the previous answer, like "no". Anchor them at the start: `^\s*(...)`, with a word boundary where the language has one
 - Decide by regex match only, case-insensitive, over all prompts. Do not read prompts to judge them, and do not print the ones that match

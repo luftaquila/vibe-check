@@ -9,7 +9,7 @@ A receipt for your year with a coding agent. Works with Claude Code and Codex, i
 ## How to use
 
 1. Copy the prompt from the page and paste it into Claude Code or Codex.
-2. Answer four questions: a nickname, the year, the languages you write in, and which tools to include.
+2. Answer three questions: a nickname, the year, and which tools to include.
 3. The agent counts your history on your computer and opens the page, which draws the receipt.
 
 The QR code on the receipt opens the same receipt again.
