@@ -1,6 +1,6 @@
 Generate my coding agent year-in-review receipt.
 
-- Check which tools have a history file, session files, or an app database on this computer (see Input). Do not read the files yet.
+- Check which tools have history on this computer (see Input). Do not read the files yet.
 - Ask me three things, and do not continue until I answer: a nickname (20 characters max, English or Korean), the year (default: this year), and which of the tools you found to include (default: all of them).
 - Aggregate on this computer by the rules below. The result is one JSON object.
 - Open the receipt page as described under Delivery.
@@ -15,14 +15,14 @@ Generate my coding agent year-in-review receipt.
 
 ## Input
 - Claude Code (`claude-code`): `~/.claude/history.jsonl` (under `CLAUDE_CONFIG_DIR` if set). One line is one prompt: `timestamp` (ms), `display` (text), `project` (folder), `sessionId`, `pastedContents`. Skip lines whose trimmed `display` is `/rate-limit-options`
-- Claude Desktop and the VS Code extension do not write to that file. Add their prompts, counted as `claude-code`, from the session files: every `*.jsonl` under `~/.claude/projects/` (including subfolders). Use only lines whose `entrypoint` is `claude-desktop`, `claude-desktop-3p`, or `claude-vscode` and whose `isSidechain` is not true. A prompt is such a line whose `type` is `user` and `origin.kind` is `human`, or whose `type` is `attachment` with `attachment.type` `queued_command`, `attachment.commandMode` `prompt`, and `attachment.origin.kind` `human` (a prompt sent while a reply was running). Read `timestamp` (ISO 8601), `sessionId`, `cwd` (folder), and the text: `attachment.prompt` for an `attachment` line, otherwise `message.content` if it is a string, otherwise the `text` of its blocks whose `type` is `text`, joined with newlines. Leave out blocks whose trimmed text starts with `<system-reminder>` and ends with `</system-reminder>`. Count each `uuid` once. A prompt that is only an image has empty text and still counts
-- Codex (`codex`), including ChatGPT Desktop: three sources under `~/.codex` (under `CODEX_HOME` if set). Any of them may be missing:
+- Claude Desktop and the VS Code extension do not write to that file. Add their prompts, counted as `claude-code`, from the session files: every `*.jsonl` under `~/.claude/projects/` (including subfolders). Use only lines whose `entrypoint` is `claude-desktop`, `claude-desktop-3p`, or `claude-vscode` and whose `isSidechain` is not true. Two kinds are prompts: `type` `user` with `origin.kind` `human` (text: `message.content`), and `type` `attachment` whose `attachment` has `type` `queued_command`, `commandMode` `prompt`, and `origin.kind` `human` (text: `attachment.prompt`). Read `timestamp` (ISO 8601), `sessionId`, and `cwd` (folder). If the text is a list, join the `text` of its `text` blocks with newlines, leaving out blocks that are only a `<system-reminder>`. Count each `uuid` once. Image-only prompts count, with empty text
+- Codex (`codex`), including ChatGPT Desktop: two sources under `~/.codex` (under `CODEX_HOME` if set). Either may be missing:
   - History file: `history.jsonl`. One line is one prompt: `ts` (seconds), `text`, `session_id`
-  - Session files: every `rollout-*.jsonl` under `sessions/` and `archived_sessions/` (including subfolders) whose first line (`type` is `session_meta`) has a `payload.source` that is `cli`, `vscode`, or an object with a `custom` key (such as `{"custom":"chatgpt"}`). The session id is that `payload.id`; files with the same id are one session. A prompt is a line whose `type` is `event_msg` and whose `payload.type` is `user_message` (text: `payload.message`), or whose `payload.type` is `item_completed` with `payload.item.type` `UserMessage` (text: the `text` of the `payload.item.content` entries whose `type` is `text`, joined with newlines). Read `timestamp` (ISO 8601) of the line
-  - App database (SQLite): table `threads` in `state_5.sqlite` and table `thread_items` in `thread_history_1.sqlite`. Use the threads whose `source` is `cli`, `vscode`, or JSON with a `custom` key (such as `{"custom":"chatgpt"}`). A prompt is a `thread_items` row whose `item_type` is `userMessage`: `thread_id` is the session id (`id` in `threads`), `created_at_ms` is the time (ms), and the text is the `text` of the entries of `content` in `item_json` (JSON) whose `type` is `text`, joined with newlines. Skip this source if it cannot be read
+  - Session files: every `rollout-*.jsonl` and `rollout-*.jsonl.zst` under `sessions/` and `archived_sessions/` (including subfolders). Use those whose first line (`type` is `session_meta`) has a `payload.source` that is `cli`, `vscode`, or an object with a `custom` key. The session id is that `payload.id`; files with the same id are one session. A prompt is a line whose `type` is `event_msg` and whose `payload.type` is `user_message` (text: `payload.message`), or `item_completed` with `payload.item.type` `UserMessage` (text: the `text` of the `text` entries of `payload.item.content`, joined with newlines). Read `timestamp` (ISO 8601)
+  - `.zst` is Zstandard. Decompress it in memory with what is already installed (such as `zstd`, Python 3.14+ `compression.zstd`, or Node 22.15+ `zlib`). If nothing can, leave those files out everywhere and say how many in the final report
   - Text of a Codex prompt: if it has a line that is exactly `## My request for Codex:`, keep only what follows the first such line. Then replace each `<send_user_message_question_reply>...</send_user_message_question_reply>` block with the `answer` values of the JSON array inside it, joined with newlines. Such an answer counts as a prompt
-  - For each session id, apply Dedupe to each source and count the session's prompts in it over all years. Take the session's prompts from the session files or the database, whichever has more. On a tie, take the session files. The history file also keeps drafts that were never sent, so use it only for sessions with no prompts in either
-- If `CLAUDE_CONFIG_DIR` or `CODEX_HOME` is set, read the session files and the database under both it and the default `~/.claude` or `~/.codex`, in every rule below too
+  - Use the history file only for sessions with no prompts in the session files: it also keeps drafts that were never sent
+- If `CLAUDE_CONFIG_DIR` or `CODEX_HOME` is set, read the session files under both it and the default folder, in every rule below too
 - Scope: records of the chosen year in local time. Trim whitespace around the prompt text
 - End date: today, or December 31 for a past year
 - Dedupe: within a tool, lines with the same (session id, text, timestamp floored to seconds) count once
@@ -76,7 +76,7 @@ Only when Claude Code is chosen (leave these out otherwise):
 
 ### Project folders `pj`
 - Claude Code: `project` of each prompt (`cwd` for prompts from the session files)
-- Codex: for each session with a prompt in the pool, `payload.cwd` on the first line (`type` is `session_meta`) of its session file, or `cwd` in `threads` if it has no session file
+- Codex: for each session with a prompt in the pool, `payload.cwd` on the first line of its session file
 - Cut each path from `/.claude/worktrees/` onward (`\.claude\worktrees\` on Windows). Temp folders count as one: paths starting with `/private/tmp/`, `/tmp/`, `/var/folders/`, or containing `\AppData\Local\Temp\`, `/scratch-workspaces/`, or `/Documents/Codex/` (the last two also with `\` on Windows)
 - Count the distinct folders over all chosen tools together
 
@@ -93,19 +93,20 @@ Only when Claude Code is chosen (leave these out otherwise):
 - Apart from these 5, put no prompt text anywhere
 
 ### Corrections and swearing
-- Find the languages I write prompts in with a script that prints only counts, never text: plain prompts with letters of each Unicode script (Hangul, Kana, Han, Cyrillic, Latin, ...), and plain prompts with common short words of each Latin-script language you check (such as `the`, `und`, `que`). Judge the languages from these counts. Take every language in at least 5% of plain prompts, and English always
-- Write the patterns yourself, for those languages. There is no fixed list
+- Find the languages I write prompts in with a script that prints only counts, never text: plain prompts per Unicode script (Hangul, Kana, Han, Cyrillic, Latin, ...), and plain prompts with common short words of each Latin-script language (such as `the`, `und`, `que`). Take every language in at least 5% of plain prompts, and English always
+- Write the patterns yourself, for those languages
 - Swearing: up to 20 regex alternatives per language, covering common swear words and their usual abbreviations or censored spellings
 - Correction: up to 5 regex alternatives per language for words that open a prompt to reject the previous answer, like "no". Anchor them at the start: `^\s*(...)`, with a word boundary where the language has one
 - Decide by regex match only, case-insensitive, over all prompts. Do not read prompts to judge them, and do not print the ones that match
 
 ### Model usage `mo`
-- Claude Code: every `*.jsonl` under `~/.claude/projects/` (including subfolders) modified within the last 30 days. Read only `message.id`, `message.model`, `timestamp` (ISO 8601) of lines whose `type` is `assistant`. Count each `message.id` once. Skip a `message.model` starting with `<`
-- Codex: every `rollout-*.jsonl` under `~/.codex/sessions/` and `~/.codex/archived_sessions/` (including subfolders) modified within the last 30 days. Read only `payload.turn_id`, `payload.model`, and `timestamp` (ISO 8601) of lines whose `type` is `turn_context`. Count each `payload.turn_id` once
-- Count only what falls within the last 30 days. Keep model ids as they are
+- Use the session files above modified within the last 30 days, whatever their `entrypoint` or `source`, and count only what falls within those days
+- Claude Code: `message.id`, `message.model`, `timestamp` of lines whose `type` is `assistant`. Count each `message.id` once. Skip a `message.model` starting with `<`
+- Codex: `payload.turn_id`, `payload.model`, `timestamp` of lines whose `type` is `turn_context`. Count each `payload.turn_id` once
+- Read only those fields. Keep model ids as they are
 
 ## Delivery
 - In the same script: convert the JSON (UTF-8) to base64url and build `https://luftaquila.github.io/vibe-check/#j=<base64url>`
 - Save the URL to `vibe-check-url.txt` in the current folder, or in the system temp folder if that fails. Then open it in the browser: `open` (macOS), `xdg-open` (Linux), `Start-Process` in PowerShell (Windows)
-- If the browser cannot be opened, tell me where the file is. If the file could not be saved either, have the script print the URL as its last line and tell me to copy it from the command output
-- Never type the URL yourself, not even to report it. It is long, and one changed character breaks it
+- If the browser cannot be opened, tell me where the file is. If the file could not be saved either, print the URL as the last line of the script and tell me to copy it from there
+- Never type the URL yourself: one changed character breaks it
