@@ -29,23 +29,19 @@ h1 { text-align: center; font-size: 64px; font-weight: normal; margin: 6px 0 14p
   <p class="src">VIBE-CHECK</p>
   <h1>PROMPT RECEIPT</h1>
   <p class="rule">------------------------------------------------</p>
-  <div class="row"><b style="font-weight:normal;text-shadow:1px 0 #161616">Prompts sent</b><b style="font-weight:normal;text-shadow:1px 0 #161616">8,641</b></div>
-  <div class="row"><span>Days used</span><span>241 days (76.3%)</span></div>
-  <div class="row"><span>Longest streak</span><span>23 days</span></div>
-  <div class="row"><span>Prompts with swearing</span><span>4.2%</span></div>
+  <div class="row"><b style="font-weight:normal;text-shadow:1px 0 #161616">Prompts sent</b><b style="font-weight:normal;text-shadow:1px 0 #161616">24,624</b></div>
+  <div class="row"><span>Days used</span><span>274 days (80.1%)</span></div>
+  <div class="row"><span>Longest streak</span><span>40 days</span></div>
+  <div class="row"><span>Prompts with swearing</span><span>6.5%</span></div>
   <p class="band">ACTIVITY</p>
   <div class="grid" id="g"></div>
 </div></div>
 <script>
-// 고정된 난수로 잔디밭 무늬를 만든다
-let s = 20260101;
-const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+// 예시 영수증(js/app.js의 SAMPLE)의 날짜별 값. 첫 프롬프트가 있는 주의 월요일부터
 const g = document.getElementById('g');
-for (let i = 0; i < 52 * 7; i++) {
-  const weekend = i % 7 >= 5, r = rnd();
-  const lv = r < (weekend ? .5 : .16) ? 0 : 1 + Math.floor(rnd() * 4);
+for (const lv of '000110001031112124310134333100222100124200024443221110004311100133341212122001434212024110121332101022100003230131103334234200022320020023224321333321220013431112243221211231043443324444431444420022123001120002101000022200001111100113431033332001332021312100001343203234412344442123444223144443234442332441013344444433211104434333444443444431442') {
   const c = document.createElement('i');
-  if (lv) c.className = 'l' + lv;
+  if (lv !== '0') c.className = 'l' + lv;
   g.append(c);
 }
 </script>
