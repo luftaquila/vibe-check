@@ -251,7 +251,9 @@ function columns(pen, values, labels, peakLabel, height = 80) {
     if (!h) return;
     if (i === peak) {
       pen.rect(x, base - h, x + bw, base);
-      pen.text(x + bw / 2, base - h - FS_SMALL - 4, peakLabel(v), FS_SMALL, false, 'ma');
+      const label = peakLabel(v), half = pen.width(label, FS_SMALL) / 2;      // 양 끝 막대의 라벨이 본문 폭을 넘지 않게 한다
+      const cx = Math.min(Math.max(x + bw / 2, PM + half), PM + PW - half);
+      pen.text(cx, base - h - FS_SMALL - 4, label, FS_SMALL, false, 'ma');
     } else {
       pen.dither(x, base - h, x + bw, base, 11);
     }
